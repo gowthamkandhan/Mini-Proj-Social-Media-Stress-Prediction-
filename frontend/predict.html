@@ -1,0 +1,79 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Predict</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .stress-bar-outer {
+      background: #eee;
+      border-radius: 10px;
+      height: 18px;
+      overflow: hidden;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.06);
+    }
+    .stress-bar-inner {
+      width: 0%;
+      height: 100%;
+      border-radius: 10px;
+      transition: width 700ms ease, background 400ms ease;
+      background: linear-gradient(90deg,#6c63ff,#ff6363);
+    }
+    #viz_wrap { display: none; }
+    @media (max-width:640px) { .card { padding:18px; } }
+  </style>
+</head>
+<body>
+  <!-- <div class="card" style="width:900px;max-width:95vw;text-align:left"> -->
+    <div class="card" style="max-width:900px;width:95vw;min-width:320px;text-align:left">
+
+    <h2>Check Stress</h2>
+
+    <div class="field">
+      <label for="text">Your text</label>
+      <textarea id="text" rows="4" placeholder="Type your social media text here..."></textarea>
+    </div>
+
+    <span id="pred_err" class="err"></span>
+    <button id="pred_btn" onclick="SMS.doPredict()">Predict</button>
+
+    <p id="result" class="ok" style="margin-top:12px"></p>
+
+    <!-- Visualization container (hidden until prediction) -->
+    <div id="viz_wrap" style="display:none;margin-top:12px">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
+        <div style="flex:1">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div id="stress_label" style="font-weight:700">Label</div>
+            <div id="stress_pct" style="font-weight:700">0%</div>
+          </div>
+          <div class="stress-bar-outer" style="margin-top:8px">
+            <div id="stress_bar" class="stress-bar-inner" style="width:0%"></div>
+          </div>
+        </div>
+        <div style="width:56px;text-align:center;font-size:28px" id="stress_emoji" aria-hidden="true">🙂</div>
+      </div>
+    </div>
+
+    <h3 style="margin-top:20px">Your Recent Predictions</h3>
+    <table class="table">
+      <thead><tr><th>ID</th><th>Label</th><th>Conf.</th><th>Time</th></tr></thead>
+      <tbody id="hist"></tbody>
+    </table>
+
+    <p class="notice">Tip: After making a prediction, open Feedback to confirm correctness.</p>
+    <a class="btn-link" href="feedback.html">Give Feedback</a>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    SMS.initPredictPage();
+    SMS.loadHistory();
+  </script>
+</body>
+</html>
+
+
+
+
+

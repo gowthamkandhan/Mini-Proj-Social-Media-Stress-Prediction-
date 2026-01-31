@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Login - Stress Prediction</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .password-container { position: relative; }
+    .toggle-password { position:absolute; right:10px; top:50%; transform:translateY(-50%); cursor:pointer; }
+  </style>
+</head>
+<body>
+  <div class="card" style="max-width:400px;text-align:left">
+    <h2>🔐 Login</h2>
+
+    <!-- form autocomplete off helps reduce autofill -->
+    <form id="login_form" autocomplete="off" onsubmit="return false;">
+      <div class="field">
+        <label for="username_or_email">Username or Email</label>
+        <input id="username_or_email" name="username" type="text"
+               placeholder="Enter username or email"
+               autocomplete="username" autocapitalize="off" spellcheck="false">
+      </div>
+
+      <div class="field">
+        <label for="login_password">Password</label>
+        <div class="password-container">
+          <input id="login_password" name="password" type="password"
+                 placeholder="Enter password"
+                 autocomplete="current-password" autocapitalize="off" spellcheck="false">
+          <span class="toggle-password" onclick="togglePassword('login_password', this)" aria-hidden="true">👁️</span>
+        </div>
+      </div>
+
+      <p id="login_err" class="error"></p>
+
+      <button id="login_btn" onclick="SMS.doLogin()">Login</button>
+    </form>
+
+    <p>Don’t have an account? <a href="register.html">Register here</a></p>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    // initialize (script.js has initLoginPage)
+    SMS.initLoginPage();
+  </script>
+</body>
+</html>
+
+
+
+
+
+

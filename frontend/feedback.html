@@ -1,0 +1,58 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Feedback</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="card">
+    <h2>Feedback</h2>
+
+    <div class="field">
+      <label>User ID</label>
+      <input id="fb_user_id" readonly>
+    </div>
+
+    <div class="field">
+      <label>Username</label>
+      <input id="fb_username" readonly>
+    </div>
+
+    <div class="field">
+      <label>Email</label>
+      <input id="fb_email" type="email" readonly>
+    </div>
+
+    <div class="field">
+      <label>Predicted (last)</label>
+      <input id="fb_predicted" readonly>
+    </div>
+
+    <div class="field">
+      <label>Your actual feeling</label>
+      <select id="fb_actual">
+        <option value="">-- Select --</option>
+        <option value="Stressed">Stressed</option>
+        <option value="Not Stressed">Not Stressed</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>Comments</label>
+      <textarea id="fb_comments" rows="3" placeholder="Tell us why (optional but helpful)"></textarea>
+    </div>
+
+    <span id="fb_err" class="err"></span>
+
+    <button id="fb_submit" onclick="SMS.sendFeedback()">Submit Feedback</button>
+    <a class="btn-link" href="index.html">Back to Home</a>
+  </div>
+
+  <script src="script.js"></script>
+  <script>SMS.initFeedbackPage();</script>
+</body>
+</html>
+
+
+

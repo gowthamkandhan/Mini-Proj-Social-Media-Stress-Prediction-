@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Register - Stress Prediction</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .password-container { position: relative; }
+    .toggle-password { position:absolute; right:10px; top:50%; transform:translateY(-50%); cursor:pointer; }
+  </style>
+</head>
+<body>
+  <div class="card" style="max-width:400px;text-align:left">
+    <h2>📝 Register</h2>
+
+    <form id="register_form" autocomplete="off" onsubmit="return false;">
+      <div class="field">
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" placeholder="Choose a username" autocomplete="username" autocapitalize="off" spellcheck="false">
+      </div>
+
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" placeholder="Enter your email" autocomplete="email" autocapitalize="off" spellcheck="false">
+      </div>
+
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="password-container">
+          <input id="password" name="new-password" type="password" placeholder="Create password" autocomplete="new-password" autocapitalize="off" spellcheck="false">
+          <span class="toggle-password" onclick="togglePassword('password', this)" aria-hidden="true">👁️</span>
+        </div>
+      </div>
+
+      <p id="reg_err" class="error"></p>
+
+      <button id="reg_btn" onclick="SMS.doRegister()">Register</button>
+    </form>
+
+    <p>Already have an account? <a href="login.html">Login here</a></p>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    SMS.initRegisterPage();
+  </script>
+</body>
+</html>
+
+
+
+
+
+

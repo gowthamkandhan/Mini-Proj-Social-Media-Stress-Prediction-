@@ -1,0 +1,189 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Admin Dashboard</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="card" style="width:950px;max-width:95vw;text-align:left">
+    <h2>Admin Dashboard</h2>
+
+    <div class="field">
+      <label for="search">Search User, Email, or Feedback</label>
+      <input id="search" type="text" placeholder="Type to filter results...">
+    </div>
+
+    <!-- ===== Admin Statistics (server-side PNG) ===== -->
+    <section id="admin-stats" style="margin: 24px 0;">
+      <h3 style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+        <span style="font-size:18px;">📊 Admin Statistics</span>
+        <small style="color:#666;font-size:13px;margin-left:8px;">(generated server-side)</small>
+      </h3>
+
+      <div style="background:#fff;border-radius:8px;padding:12px;box-shadow:0 2px 6px rgba(0,0,0,0.05);">
+        <img id="adminStatsImg" src="" alt="Admin stats" style="width:100%;max-width:1150px;display:block;margin:0 auto;border-radius:6px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+          <div style="font-size:13px;color:#666;">
+            <em>Last updated:</em> <span id="adminStatsUpdated">-</span>
+          </div>
+          <div>
+            <button id="refreshStatsBtn" style="background:#6c5ce7;color:#fff;border:none;padding:6px 10px;border-radius:6px;cursor:pointer;">Refresh</button>
+            <a id="downloadStats" href="#" download="admin_stats.png" style="margin-left:12px;color:#6c5ce7;text-decoration:none;font-weight:600;">Download PNG</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <h3>👤 Registered Users</h3>
+    <table class="table" id="users_table">
+      <thead>
+        <tr>
+          <th>ID</th><th>Username</th><th>Email</th><th>Admin</th><th>Created</th>
+        </tr>
+      </thead>
+      <tbody id="admin_users"></tbody>
+    </table>
+
+    <h3 style="margin-top:20px;">💬 User Feedback</h3>
+    <table class="table" id="feeds_table">
+      <thead>
+        <tr>
+          <th>ID</th><th>User</th><th>Email</th><th>InputID</th><th>Actual</th><th>Comments</th><th>Created</th>
+        </tr>
+      </thead>
+      <tbody id="admin_feeds"></tbody>
+    </table>
+
+    <a class="btn-link" href="index.html">Back to Home</a>
+  </div>
+
+  <script src="script.js"></script>
+
+  <script>
+    // Safe helper to create text cell
+    function tdText(text) {
+      const td = document.createElement('td');
+      td.textContent = text == null ? '' : String(text);
+      return td;
+    }
+
+    // Initialize admin stats image
+    (function initAdminStats() {
+      const uid = localStorage.getItem("user_id") || "";
+      const img = document.getElementById("adminStatsImg");
+      const dl = document.getElementById("downloadStats");
+      const updated = document.getElementById("adminStatsUpdated");
+      const refreshBtn = document.getElementById("refreshStatsBtn");
+
+      function setImgUrl() {
+        if (!uid) {
+          img.alt = "Login as admin to see stats";
+          updated.textContent = "-";
+          img.src = "";
+          dl.href = "#";
+          return;
+        }
+        const url = `${BASE}/admin/stats.png?user_id=${encodeURIComponent(uid)}&t=${Date.now()}`;
+        img.src = url;
+        dl.href = url;
+        updated.textContent = new Date().toLocaleString();
+      }
+
+      // initial load
+      setImgUrl();
+
+      refreshBtn.addEventListener("click", function(){
+        refreshBtn.disabled = true;
+        refreshBtn.textContent = "Refreshing...";
+        setTimeout(() => {
+          setImgUrl();
+          refreshBtn.disabled = false;
+          refreshBtn.textContent = "Refresh";
+        }, 250);
+      });
+
+      // Optional auto-refresh every 5 minutes (comment out if not wanted)
+      // setInterval(setImgUrl, 5 * 60 * 1000);
+    })();
+
+    // Load admin users & feedback safely (no innerHTML injection)
+    async function loadAdmin() {
+      const uid = localStorage.getItem("user_id");
+
+      if (!uid) {
+        alert("You must be logged in as admin to view this page.");
+        window.location.href = "login.html";
+        return;
+      }
+
+      try {
+        const ures = await fetch(`${BASE}/admin/users?user_id=${encodeURIComponent(uid)}`);
+        if (!ures.ok) throw new Error("Unauthorized or server error");
+        const users = await ures.json();
+
+        const fres = await fetch(`${BASE}/admin/feedbacks?user_id=${encodeURIComponent(uid)}`);
+        if (!fres.ok) throw new Error("Unauthorized or server error");
+        const feeds = await fres.json();
+
+        const ut = document.getElementById("admin_users");
+        const ft = document.getElementById("admin_feeds");
+
+        // clear existing rows
+        ut.innerHTML = "";
+        ft.innerHTML = "";
+
+        // Populate users table safely using textContent
+        users.forEach(u => {
+          const tr = document.createElement("tr");
+          tr.appendChild(tdText(u.id));
+          tr.appendChild(tdText(u.username));
+          tr.appendChild(tdText(u.email || "(not available)"));
+          tr.appendChild(tdText(u.is_admin));
+          tr.appendChild(tdText(u.created_at));
+          ut.appendChild(tr);
+        });
+
+        // Populate feedback table safely
+        feeds.forEach(f => {
+          const tr = document.createElement("tr");
+          tr.appendChild(tdText(f.feedback_id));
+          tr.appendChild(tdText(f.username));
+          tr.appendChild(tdText(f.email || "(not available)"));
+          tr.appendChild(tdText(f.input_id));
+          tr.appendChild(tdText(f.actual_label));
+          tr.appendChild(tdText(f.comments || ""));
+          tr.appendChild(tdText(f.created_at));
+          ft.appendChild(tr);
+        });
+
+        // Search/filter across both tables
+        const search = document.getElementById("search");
+        search.value = ""; // clear any stale value
+        search.addEventListener("input", () => {
+          const q = search.value.trim().toLowerCase();
+          // filter rows in both tables
+          [ut, ft].forEach(tbl => {
+            Array.from(tbl.rows).forEach(row => {
+              const text = row.textContent.toLowerCase();
+              row.style.display = text.includes(q) ? "" : "none";
+            });
+          });
+        });
+
+      } catch (err) {
+        console.error(err);
+        alert("Access denied or backend not running.");
+        window.location.href = "login.html";
+      }
+    }
+
+    // run loader
+    loadAdmin();
+  </script>
+</body>
+</html>
+
+
+
